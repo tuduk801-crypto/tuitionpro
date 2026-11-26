@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#4f46e5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>TuitionPro — Tuition Center Manager</title>
+
+  <script>
+    (function setupPWA() {
+      const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#4f46e5"/><path d="M256 128L80 208l176 80 144-65.5V336h32V208L256 128zm-112 146v74c0 35.3 50.1 64 112 64s112-28.7 112-64v-74l-112 51-112-51z" fill="#ffffff"/></svg>`;
+      const iconUrl = 'data:image/svg+xml;base64,' + btoa(svgIcon);
+      const link = document.createElement('link');
+      link.rel = 'apple-touch-icon';
+      link.href = iconUrl;
+      document.head.appendChild(link);
+
+      const manifest = {
+        name: "TuitionPro Manager",
+        short_name: "TuitionPro",
+        start_url: ".",
+        display: "standalone",
+        background_color: "#f8fafc",
+        theme_color: "#4f46e5",
+        icons: [{ src: iconUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }]
+      };
+      const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+      const manifestLink = document.createElement('link');
+      manifestLink.rel = 'manifest';
+      manifestLink.href = URL.createObjectURL(manifestBlob);
+      document.head.appendChild(manifestLink);
+    })();
+  </script>
+
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-dark: #4338ca;
+      --primary-light: #eef2ff;
+      --secondary: #0ea5e9;
+      --success: #10b981;
+      --success-bg: #d1fae5;
+      --warning: #f59e0b;
+      --warning-bg: #fef3c7;
+      --danger: #ef4444;
+      --danger-bg: #fee2e2;
+      --whatsapp: #16a34a;
+      --whatsapp-bg: #dcfce7;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 16px;
+      --shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: #e2e8f0;
+      color: var(--text);
+      line-height: 1.45;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+    }
+
+    #app-shell {
+      width: 100%;
+      max-width: 520px;
+      min-height: 100vh;
+      background: var(--bg);
+      position: relative;
+      box-shadow: 0 0 40px rgba(15, 23, 42, 0.12);
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    .hidden { display: none !important; }
+
+    /* LOGIN SCREEN */
+    #login-screen {
+      min-height: 100vh;
+      background: linear-gradient(155deg, #312e81 0%, #4f46e5 55%, #0284c7 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 24px;
+      color: #fff;
+    }
+    .login-card {
+      background: #ffffff;
+      color: var(--text);
+      border-radius: 24px;
+      padding: 28px 22px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.22);
+    }
+    .brand-badge {
+      width: 60px; height: 60px;
+      background: var(--primary-light);
+      color: var(--primary);
+      border-radius: 18px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 30px; margin: 0 auto 12px;
+    }
+    .login-card h1 { text-align: center; font-size: 22px; font-weight: 800; }
+    .login-card p.sub { text-align: center; color: var(--muted); font-size: 13px; margin: 4px 0 20px; }
+
+    /* FORMS */
+    .form-group { margin-bottom: 14px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .phone-input-group { display: grid; grid-template-columns: 92px 1fr; gap: 8px; }
+    label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 5px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      font-size: 14px;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+      transition: border-color 0.15s;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); }
+    textarea { resize: vertical; min-height: 76px; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 12px 16px; border: none; border-radius: 12px;
+      font-size: 14px; font-weight: 700; cursor: pointer;
+      transition: transform 0.1s, opacity 0.15s;
+      text-decoration: none;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-block { width: 100%; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-whatsapp { background: var(--whatsapp); color: #fff; }
+    .btn-warning { background: var(--warning); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-ghost { background: #e2e8f0; color: #1e293b; }
+    .btn-outline { background: transparent; border: 1.5px solid var(--border); color: var(--text); }
+    .btn-sm { padding: 7px 11px; font-size: 12px; border-radius: 9px; }
+
+    /* HEADER */
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      background: linear-gradient(135deg, #4338ca, #4f46e5);
+      color: #fff;
+      padding: 14px 16px;
+      display: flex; align-items: center; justify-content: space-between;
+      box-shadow: 0 2px 12px rgba(67, 56, 202, 0.25);
+    }
+    .topbar-title { display: flex; align-items: center; gap: 10px; }
+    .topbar-logo {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: rgba(255,255,255,0.18);
+      display: flex; align-items: center; justify-content: center; font-size: 18px;
+    }
+    .topbar h2 { font-size: 16px; font-weight: 800; line-height: 1.2; }
+    .topbar span { font-size: 11px; opacity: 0.85; display: block; }
+    .topbar-actions { display: flex; gap: 8px; }
+    .icon-btn {
+      width: 34px; height: 34px; border-radius: 10px; border: none;
+      background: rgba(255,255,255,0.16); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; cursor: pointer;
+    }
+
+    /* MAIN CONTENT */
+    .content { flex: 1; padding: 14px 14px 88px; }
+    .section-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin: 14px 0 10px;
+    }
+    .section-header h3 { font-size: 15px; font-weight: 800; color: #1e293b; }
+
+    /* CARDS & STATS */
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+      border: 1px solid rgba(226, 232, 240, 0.7);
+    }
+    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .stat-card {
+      background: var(--card); border-radius: 16px; padding: 13px;
+      box-shadow: var(--shadow); border-left: 4px solid var(--primary);
+    }
+    .stat-card.green { border-left-color: var(--success); }
+    .stat-card.amber { border-left-color: var(--warning); }
+    .stat-card.sky { border-left-color: var(--secondary); }
+    .stat-label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+    .stat-value { font-size: 20px; font-weight: 800; margin-top: 3px; }
+    .stat-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    /* PROGRESS BAR */
+    .progress-wrap { background: #e2e8f0; border-radius: 99px; height: 9px; overflow: hidden; margin: 7px 0; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, #4f46e5, #0ea5e9); border-radius: 99px; transition: width 0.3s ease; }
+    .progress-fill.green { background: linear-gradient(90deg, #10b981, #34d399); }
+
+    /* BADGES & CHIPS */
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 9px; border-radius: 99px;
+      font-size: 11px; font-weight: 700;
+    }
+    .badge-paid { background: var(--success-bg); color: #065f46; }
+    .badge-partial { background: var(--warning-bg); color: #92400e; }
+    .badge-pending { background: var(--danger-bg); color: #991b1b; }
+    .badge-info { background: var(--primary-light); color: var(--primary-dark); }
+    .badge-wa { background: var(--whatsapp-bg); color: #166534; }
+
+    .chips-scroll {
+      display: flex; gap: 7px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .chips-scroll::-webkit-scrollbar { display: none; }
+    .chip {
+      padding: 6px 12px; border-radius: 99px; font-size: 12px; font-weight: 700;
+      background: #fff; border: 1.5px solid var(--border); color: var(--muted);
+      white-space: nowrap; cursor: pointer;
+    }
+    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    /* SUBTABS */
+    .subtabs {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      background: #e2e8f0; padding: 4px; border-radius: 12px; margin-bottom: 12px;
+    }
+    .subtab {
+      padding: 8px 6px; text-align: center; font-size: 12px; font-weight: 700;
+      border-radius: 9px; cursor: pointer; color: #475569;
+    }
+    .subtab.active { background: #fff; color: var(--primary); box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
+
+    /* LIST ITEMS */
+    .item-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .item-title { font-size: 15px; font-weight: 800; color: var(--text); }
+    .item-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .item-actions { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+
+    .avatar {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: var(--primary-light); color: var(--primary);
+      font-weight: 800; font-size: 15px;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+
+    /* FIRST OF MONTH BANNER */
+    .first-day-banner {
+      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+      border: 1.5px solid #f59e0b;
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .reminder-card {
+      background: #fff;
+      border-radius: 14px;
+      padding: 13px;
+      margin-bottom: 10px;
+      border-left: 4px solid var(--danger);
+      box-shadow: var(--shadow);
+    }
+    .reminder-card.sent { border-left-color: var(--whatsapp); }
+
+    /* BOTTOM NAV */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 100%; max-width: 520px; z-index: 35;
+      background: #ffffff; border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      padding: 6px 2px 8px;
+      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.05);
+    }
+    .nav-item {
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      border: none; background: transparent; color: var(--muted);
+      font-size: 10px; font-weight: 700; cursor: pointer; padding: 4px 0;
+      position: relative;
+    }
+    .nav-item span.ico { font-size: 19px; line-height: 1.1; }
+    .nav-item.active { color: var(--primary); }
+    .nav-badge {
+      position: absolute; top: 1px; right: 16%;
+      background: var(--danger); color: #fff;
+      font-size: 9px; font-weight: 800;
+      padding: 1px 5px; border-radius: 99px;
+      min-width: 16px; text-align: center;
+    }
+
+    /* MODALS */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.58);
+      z-index: 50; display: flex; align-items: flex-end; justify-content: center;
+      padding: 12px;
+    }
+    .modal-sheet {
+      background: #fff; width: 100%; max-width: 500px;
+      border-radius: 22px; padding: 20px 18px;
+      max-height: 88vh; overflow-y: auto;
+      animation: slideUp 0.2s ease-out;
+    }
+    @keyframes slideUp { from { transform: translateY(28px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .modal-head h3 { font-size: 17px; font-weight: 800; }
+    .close-x {
+      width: 30px; height: 30px; border-radius: 50%; border: none;
+      background: #f1f5f9; font-size: 16px; cursor: pointer;
+    }
+
+    /* TOAST */
+    #toast {
+      position: fixed; top: 70px; left: 50%; transform: translateX(-50%);
+      background: #0f172a; color: #fff; padding: 10px 16px;
+      border-radius: 99px; font-size: 13px; font-weight: 600;
+      z-index: 70; box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+      opacity: 0; pointer-events: none; transition: opacity 0.2s;
+      max-width: 90%; text-align: center;
+    }
+    #toast.show { opacity: 1; }
+
+    .empty-state { text-align: center; padding: 28px 16px; color: var(--muted); font-size: 13px; }
+    .empty-state .big { font-size: 34px; margin-bottom: 6px; }
+    .divider { height: 1px; background: var(--border); margin: 12px 0; }
+    .kv { display: flex; justify-content: space-between; font-size: 13px; padding: 5px 0; }
+    .kv span:first-child { color: var(--muted); }
+    .kv span:last-child { font-weight: 700; }
+    .code-tag {
+      display: inline-block; background: #f1f5f9; border: 1px solid var(--border);
+      padding: 2px 6px; border-radius: 6px; font-family: monospace; font-size: 11px;
+      color: var(--primary-dark); cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+<div id="app-shell">
+  <div id="toast"></div>
+
+  <!-- ADMIN LOGIN SCREEN -->
+  <section id="login-screen">
+    <div class="login-card">
+      <div class="brand-badge">🎓</div>
+      <h1 id="login-center-name">TuitionPro Academy</h1>
+      <p class="sub">All-Classes Student, Fee &amp; Syllabus Manager</p>
+      <form id="login-form">
+        <div class="form-group">
+          <label>Admin Email</label>
+          <input type="email" id="login-user" placeholder="Enter your Firebase admin email" autocomplete="username" required />
+        </div>
+        <div class="form-group">
+          <label>Firebase Password</label>
+          <input type="password" id="login-pass" placeholder="Enter your password" autocomplete="current-password" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">🔐 Unlock Admin Portal</button>
+      </form>
+      <p style="text-align:center; font-size:11px; color:#64748b; margin-top:14px;">
+        Sign in using the admin account created in Firebase Authentication.<br/>
+        Your data is synchronised securely through Cloud Firestore.
+      </p>
+    </div>
+  </section>
+
+  <!-- MAIN APP -->
+  <div id="main-app" class="hidden">
+    <header class="topbar">
+      <div class="topbar-title">
+        <div class="topbar-logo">🎓</div>
+        <div>
+          <h2 id="header-center-name">TuitionPro Academy</h2>
+          <span id="header-subtitle">Admin Dashboard</span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" title="1st-of-Month Reminders" onclick="switchTab('reminders')">📲</button>
+        <button class="icon-btn" title="Admin Settings & Backup" onclick="openSettingsModal()">⚙️</button>
+        <button class="icon-btn" title="Lock App" onclick="logoutAdmin()">🔒</button>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- TAB 1: DASHBOARD -->
+      <div id="tab-dashboard">
+        <div id="dashboard-first-day-alert"></div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Total Students</div>
+            <div class="stat-value" id="stat-students">0</div>
+            <div class="stat-sub" id="stat-classes-count">Across 0 classes</div>
+          </div>
+          <div class="stat-card green">
+            <div class="stat-label">Fees Collected</div>
+            <div class="stat-value" id="stat-collected">₹0</div>
+            <div class="stat-sub" id="stat-collection-rate">0% collected</div>
+          </div>
+          <div class="stat-card amber" onclick="switchTab('reminders')" style="cursor:pointer;">
+            <div class="stat-label">Pending / Due Fees 📲</div>
+            <div class="stat-value" id="stat-pending">₹0</div>
+            <div class="stat-sub" id="stat-pending-students">0 students due → Remind</div>
+          </div>
+          <div class="stat-card sky">
+            <div class="stat-label">Syllabus Done</div>
+            <div class="stat-value" id="stat-syllabus-pct">0%</div>
+            <div class="stat-sub" id="stat-syllabus-count">0/0 chapters</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong style="font-size:14px;">📊 Overall Syllabus Completion</strong>
+            <span class="badge badge-info" id="dash-syl-badge">0%</span>
+          </div>
+          <div class="progress-wrap">
+            <div class="progress-fill" id="dash-syl-bar" style="width:0%"></div>
+          </div>
+          <div id="dash-class-progress" style="margin-top:10px;"></div>
+        </div>
+
+        <div class="section-header">
+          <h3>⚡ Quick Admin Actions</h3>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px;">
+          <button class="btn btn-primary btn-sm" onclick="openAddStudentModal()">➕ Add Student</button>
+          <button class="btn btn-whatsapp btn-sm" onclick="switchTab('reminders')">📲 1st-Month Dues</button>
+          <button class="btn btn-outline btn-sm" onclick="openAddMaterialModal()">📚 Upload Material</button>
+          <button class="btn btn-outline btn-sm" onclick="openAddUpdateModal()">📢 Post Notice</button>
+        </div>
+
+        <div class="section-header">
+          <h3>📢 Important Updates</h3>
+          <button class="btn btn-ghost btn-sm" onclick="switchTab('more'); setMoreSubtab('updates')">View All</button>
+        </div>
+        <div id="dash-updates-list"></div>
+
+        <div class="section-header">
+          <h3>🏖️ Upcoming Holidays</h3>
+          <button class="btn btn-ghost btn-sm" onclick="switchTab('more'); setMoreSubtab('holidays')">Manage</button>
+        </div>
+        <div id="dash-holidays-list"></div>
+      </div>
+
+      <!-- TAB 2: STUDENTS & FEES -->
+      <div id="tab-students" class="hidden">
+        <div class="section-header" style="margin-top:2px;">
+          <h3>👨‍🎓 Students &amp; Monthly Fees</h3>
+          <button class="btn btn-primary btn-sm" onclick="openAddStudentModal()">+ Add Student</button>
+        </div>
+
+        <div class="form-group">
+          <input type="search" id="student-search" placeholder="🔍 Search student, parent phone, roll no, or class..." oninput="renderStudents()" />
+        </div>
+
+        <div class="chips-scroll" id="student-class-chips"></div>
+
+        <div style="display:flex; gap:6px; margin-bottom:12px; flex-wrap:wrap;">
+          <button class="chip active" data-feefilter="all" onclick="setFeeFilter('all', this)">All</button>
+          <button class="chip" data-feefilter="Paid" onclick="setFeeFilter('Paid', this)">✅ Paid</button>
+          <button class="chip" data-feefilter="Partial" onclick="setFeeFilter('Partial', this)">⏳ Partial</button>
+          <button class="chip" data-feefilter="Pending" onclick="setFeeFilter('Pending', this)">⚠️ Pending</button>
+          <button class="btn btn-ghost btn-sm" style="margin-left:auto;" onclick="resetMonthlyFees()">🔄 New Month Cycle</button>
+        </div>
+
+        <div id="students-list"></div>
+      </div>
+
+      <!-- TAB 3: 1ST-OF-MONTH FEE REMINDERS -->
+      <div id="tab-reminders" class="hidden">
+        <div class="first-day-banner">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+            <div>
+              <strong style="font-size:15px; color:#92400e;">📅 1st-of-the-Month Fee Reminder Engine</strong>
+              <p style="font-size:12px; color:#78350f; margin-top:4px;" id="reminder-engine-status">
+                Automatically activates on the <b>1st day of every month</b> to send pending/remaining fee alerts to parents' mobile numbers.
+              </p>
+            </div>
+            <span class="badge badge-warning" id="today-date-badge">Date</span>
+          </div>
+          <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
+            <button class="btn btn-warning btn-sm" onclick="triggerFirstOfMonthRoutine(true)">🧪 Simulate 1st of Month</button>
+            <button class="btn btn-outline btn-sm" style="background:#fff;" onclick="openSettingsModal()">✏️ Edit Message Template</button>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card amber">
+            <div class="stat-label">Parents to Notify</div>
+            <div class="stat-value" id="rem-due-count">0</div>
+            <div class="stat-sub">Students with remaining fee</div>
+          </div>
+          <div class="stat-card green">
+            <div class="stat-label">Total Remaining Due</div>
+            <div class="stat-value" id="rem-due-amount">₹0</div>
+            <div class="stat-sub" id="rem-sent-count">0 sent this month</div>
+          </div>
+        </div>
+
+        <div class="section-header">
+          <h3>📲 Pending Fee Queue (Send to Parents)</h3>
+          <button class="btn btn-ghost btn-sm" onclick="clearReminderLogs()">Reset Sent Tags</button>
+        </div>
+
+        <div id="reminders-queue-list"></div>
+      </div>
+
+      <!-- TAB 4: SYLLABUS TRACKER -->
+      <div id="tab-syllabus" class="hidden">
+        <div class="section-header" style="margin-top:2px;">
+          <h3>📖 Syllabus &amp; Completion %</h3>
+          <button class="btn btn-primary btn-sm" onclick="openAddSyllabusModal()">+ Add Topic</button>
+        </div>
+
+        <div class="chips-scroll" id="syllabus-class-chips"></div>
+
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong style="font-size:14px;" id="syl-filter-title">All Classes Progress</strong>
+            <span class="badge badge-info" id="syl-filter-pct">0%</span>
+          </div>
+          <div class="progress-wrap">
+            <div class="progress-fill green" id="syl-filter-bar" style="width:0%"></div>
+          </div>
+          <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--muted); margin-top:4px;">
+            <span id="syl-completed-lbl">✅ Completed: 0</span>
+            <span id="syl-progress-lbl">🔄 In Progress: 0</span>
+            <span id="syl-pending-lbl">⏳ Pending: 0</span>
+          </div>
+        </div>
+
+        <div id="syllabus-list"></div>
+      </div>
+
+      <!-- TAB 5: MATERIALS, SCHEDULE, HOLIDAYS & UPDATES -->
+      <div id="tab-more" class="hidden">
+        <div class="subtabs">
+          <div class="subtab active" id="subtab-btn-materials" onclick="setMoreSubtab('materials')">📚 Materials</div>
+          <div class="subtab" id="subtab-btn-schedule" onclick="setMoreSubtab('schedule')">🗓️ Schedule</div>
+          <div class="subtab" id="subtab-btn-updates" onclick="setMoreSubtab('updates')">📢 Notices &amp; Holidays</div>
+        </div>
+
+        <div id="more-materials">
+          <div class="section-header">
+            <h3>📚 Study Materials (Class / Student)</h3>
+            <button class="btn btn-primary btn-sm" onclick="openAddMaterialModal()">+ Upload</button>
+          </div>
+          <div class="chips-scroll" id="material-class-chips"></div>
+          <div id="materials-list"></div>
+        </div>
+
+        <div id="more-schedule" class="hidden">
+          <div class="section-header">
+            <h3>🗓️ Batch &amp; Class Timetable</h3>
+            <button class="btn btn-primary btn-sm" onclick="openAddScheduleModal()">+ Add Slot</button>
+          </div>
+          <div id="schedule-list"></div>
+        </div>
+
+        <div id="more-updates" class="hidden">
+          <div class="section-header">
+            <h3>📢 Important Updates</h3>
+            <button class="btn btn-primary btn-sm" onclick="openAddUpdateModal()">+ Post Update</button>
+          </div>
+          <div id="updates-list"></div>
+
+          <div class="section-header" style="margin-top:18px;">
+            <h3>🏖️ Holidays Calendar</h3>
+            <button class="btn btn-primary btn-sm" onclick="openAddHolidayModal()">+ Add Holiday</button>
+          </div>
+          <div id="holidays-list"></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- BOTTOM NAVIGATION -->
+    <nav class="bottom-nav">
+      <button class="nav-item active" id="nav-dashboard" onclick="switchTab('dashboard')">
+        <span class="ico">🏠</span><span>Home</span>
+      </button>
+      <button class="nav-item" id="nav-students" onclick="switchTab('students')">
+        <span class="ico">👨‍🎓</span><span>Students</span>
+      </button>
+      <button class="nav-item" id="nav-reminders" onclick="switchTab('reminders')">
+        <span class="ico">📲</span><span>Reminders</span>
+        <span class="nav-badge hidden" id="nav-due-badge">0</span>
+      </button>
+      <button class="nav-item" id="nav-syllabus" onclick="switchTab('syllabus')">
+        <span class="ico">📊</span><span>Syllabus</span>
+      </button>
+      <button class="nav-item" id="nav-more" onclick="switchTab('more')">
+        <span class="ico">📂</span><span>Materials+</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- DYNAMIC MODAL CONTAINER -->
+  <div id="modal-root" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal()">
+    <div class="modal-sheet" id="modal-body"></div>
+  </div>
+</div>
+
+<!-- Firebase compat SDKs: keep the app's existing non-module JavaScript and inline controls working -->
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+
+<script>
+  const firebaseConfig = {
+    apiKey: "AIzaSyCsQLnro67q9kbxOF2-U2BNldgM4Ph6bqU",
+    authDomain: "tuitionpro-90a24.firebaseapp.com",
+    projectId: "tuitionpro-90a24",
+    storageBucket: "tuitionpro-90a24.firebasestorage.app",
+    messagingSenderId: "1096044780381",
+    appId: "1:1096044780381:web:a14ceb7773249ada9fe6b4",
+    measurementId: "G-CFL05K8R7B"
+  };
+  firebase.initializeApp(firebaseConfig);
+  const tuitionAuth = firebase.auth();
+  const tuitionFirestore = firebase.firestore();
+  let signedInUid = null;
+  let cloudSaveTimer = null;
+  let cloudReady = false;
+
+  const STORAGE_KEY = 'tuitionpro_db_v2';
+
+  const DEFAULT_TEMPLATE = `Dear {parentName}, gentle reminder from {centerName}: Monthly fee for {studentName} ({studentClass}) for {month} has a remaining balance of ₹{dueAmount} (Paid: ₹{paidAmount} / Total: ₹{totalFee}). Kindly clear the dues at your earliest convenience. Thank you!`;
+
+  const DEFAULT_DATA = {
+    settings: {
+      centerName: "BrightMinds Tuition Center",
+      reminderTemplate: DEFAULT_TEMPLATE,
+      lastFirstDayRunMonth: "",
+      autoWebhookUrl: ""
+    },
+    students: [
+      {
+        id: "stu_1",
+        name: "Aarav Sharma",
+        rollNo: "101",
+        studentClass: "Class 10",
+        subjects: "Maths, Science",
+        parentName: "Rajesh Sharma",
+        countryCode: "+91",
+        parentPhone: "9876543210",
+        totalFee: 2500,
+        paidFee: 2500,
+        dueDate: "2026-05-05",
+        lastReminderMonth: "",
+        lastReminderAt: "",
+        payments: [{ date: "2026-05-03", amount: 2500, mode: "UPI" }]
+      },
+      {
+        id: "stu_2",
+        name: "Ananya Verma",
+        rollNo: "102",
+        studentClass: "Class 10",
+        subjects: "Maths, English, Science",
+        parentName: "Sunita Verma",
+        countryCode: "+91",
+        parentPhone: "9811223344",
+        totalFee: 3000,
+        paidFee: 1500,
+        dueDate: "2026-05-10",
+        lastReminderMonth: "",
+        lastReminderAt: "",
+        payments: [{ date: "2026-05-02", amount: 1500, mode: "Cash" }]
+      },
+      {
+        id: "stu_3",
+        name: "Rohan Das",
+        rollNo: "201",
+        studentClass: "Class 12",
+        subjects: "Physics, Chemistry, Maths",
+        parentName: "Subhash Das",
+        countryCode: "+91",
+        parentPhone: "9830011223",
+        totalFee: 4000,
+        paidFee: 0,
+        dueDate: "2026-05-05",
+        lastReminderMonth: "",
+        lastReminderAt: "",
+        payments: []
+      },
+      {
+        id: "stu_4",
+        name: "Meera Nair",
+        rollNo: "081",
+        studentClass: "Class 8",
+        subjects: "All Subjects",
+        parentName: "Prakash Nair",
+        countryCode: "+91",
+        parentPhone: "9845098765",
+        totalFee: 2000,
+        paidFee: 1200,
+        dueDate: "2026-05-07",
+        lastReminderMonth: "",
+        lastReminderAt: "",
+        payments: [{ date: "2026-05-01", amount: 1200, mode: "UPI" }]
+      }
+    ],
+    syllabus: [
+      { id: "syl_1", studentClass: "Class 10", subject: "Mathematics", chapter: "Real Numbers & Polynomials", status: "Completed" },
+      { id: "syl_2", studentClass: "Class 10", subject: "Mathematics", chapter: "Pair of Linear Equations", status: "In Progress" },
+      { id: "syl_3", studentClass: "Class 10", subject: "Science", chapter: "Chemical Reactions & Equations", status: "Completed" },
+      { id: "syl_4", studentClass: "Class 10", subject: "Science", chapter: "Light: Reflection & Refraction", status: "Pending" },
+      { id: "syl_5", studentClass: "Class 12", subject: "Physics", chapter: "Electrostatics & Capacitance", status: "Completed" },
+      { id: "syl_6", studentClass: "Class 12", subject: "Mathematics", chapter: "Matrices & Determinants", status: "In Progress" },
+      { id: "syl_7", studentClass: "Class 8", subject: "Science", chapter: "Crop Production & Management", status: "Completed" }
+    ],
+    materials: [
+      {
+        id: "mat_1",
+        title: "Class 10 Quadratic Equations Formula Sheet",
+        targetType: "Class",
+        targetValue: "Class 10",
+        subject: "Mathematics",
+        description: "Important board exam formulas + 20 practice problems.",
+        linkOrFile: "Quadratic_Formulas_2026.pdf",
+        date: "2026-05-04"
+      },
+      {
+        id: "mat_2",
+        title: "Extra Numericals Worksheet for Rohan",
+        targetType: "Student",
+        targetValue: "stu_3",
+        subject: "Physics",
+        description: "Personal remedial worksheet on Gauss's Law.",
+        linkOrFile: "Gauss_Law_Remedial.pdf",
+        date: "2026-05-06"
+      }
+    ],
+    schedules: [
+      { id: "sch_1", studentClass: "Class 10", days: "Mon, Wed, Fri", time: "04:00 PM - 05:30 PM", subject: "Maths & Science" },
+      { id: "sch_2", studentClass: "Class 12", days: "Tue, Thu, Sat", time: "05:30 PM - 07:15 PM", subject: "PCM Batch" },
+      { id: "sch_3", studentClass: "Class 8", days: "Mon - Fri", time: "03:00 PM - 04:00 PM", subject: "Foundation Batch" }
+    ],
+    holidays: [
+      { id: "hol_1", title: "Buddha Purnima", date: "2026-05-12", note: "All morning & evening batches closed." },
+      { id: "hol_2", title: "Summer Break (Short)", date: "2026-05-25", note: "Classes resume on 28th May." }
+    ],
+    updates: [
+      { id: "upd_1", title: "Monthly Unit Test This Saturday", priority: "Urgent", date: "2026-05-07", body: "Class 10 & 12 students must bring graph sheets and geometry boxes." },
+      { id: "upd_2", title: "1st-of-Month Fee Reminders Active", priority: "Normal", date: "2026-05-01", body: "Parents receive automated pending/remaining fee alerts on the 1st of each month." }
+    ]
+  };
+
+  let db = loadDB();
+  let currentTab = 'dashboard';
+  let currentMoreSubtab = 'materials';
+  let selectedStudentClass = 'All';
+  let selectedFeeFilter = 'all';
+  let selectedSyllabusClass = 'All';
+  let selectedMaterialClass = 'All';
+
+  function loadDB() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_DATA));
+        return JSON.parse(JSON.stringify(DEFAULT_DATA));
+      }
+      const parsed = JSON.parse(raw);
+      if (!parsed.settings.reminderTemplate) parsed.settings.reminderTemplate = DEFAULT_TEMPLATE;
+      if (parsed.settings.lastFirstDayRunMonth === undefined) parsed.settings.lastFirstDayRunMonth = "";
+      parsed.students.forEach(s => {
+        if (!s.countryCode) s.countryCode = "+91";
+        if (!s.parentPhone) s.parentPhone = "";
+        if (!s.parentName) s.parentName = "Parent";
+      });
+      return parsed;
+    } catch (e) {
+      return JSON.parse(JSON.stringify(DEFAULT_DATA));
+    }
+  }
+
+  function saveDB() {
+    // Keep a local backup for offline recovery, and sync the complete app record to this admin's private cloud document.
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); } catch (e) { console.warn('Local backup unavailable', e); }
+    if (!cloudReady || !signedInUid) return;
+    clearTimeout(cloudSaveTimer);
+    cloudSaveTimer = setTimeout(async () => {
+      try {
+        const safeData = JSON.parse(JSON.stringify(db));
+        if (safeData.settings) {
+          delete safeData.settings.adminUser;
+          delete safeData.settings.adminPass;
+        }
+        await tuitionFirestore.collection('users').doc(signedInUid)
+          .collection('appData').doc('main').set({ payload: safeData, updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+        showToast('☁️ Saved and synced');
+      } catch (err) {
+        console.error('Firestore save failed:', err);
+        showToast('⚠️ Cloud sync failed. Check connection and Firestore rules.');
+      }
+    }, 450);
+  }
+
+  async function loadCloudDB(uid) {
+    const ref = tuitionFirestore.collection('users').doc(uid).collection('appData').doc('main');
+    const snap = await ref.get();
+    if (snap.exists && snap.data().payload) {
+      db = snap.data().payload;
+    } else {
+      // First sign-in: migrate this browser's existing TuitionPro data if available; otherwise start with the built-in starter data.
+      db = loadDB();
+      if (db.settings) {
+        delete db.settings.adminUser;
+        delete db.settings.adminPass;
+      }
+      await ref.set({ payload: db, updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+    }
+    if (!db.settings) db.settings = {};
+    if (!db.settings.reminderTemplate) db.settings.reminderTemplate = DEFAULT_TEMPLATE;
+    if (!Array.isArray(db.students)) db.students = [];
+    if (!Array.isArray(db.syllabus)) db.syllabus = [];
+    if (!Array.isArray(db.materials)) db.materials = [];
+    if (!Array.isArray(db.schedules)) db.schedules = [];
+    if (!Array.isArray(db.holidays)) db.holidays = [];
+    if (!Array.isArray(db.updates)) db.updates = [];
+    db.students.forEach(st => {
+      if (!st.countryCode) st.countryCode = '+91';
+      if (!st.parentPhone) st.parentPhone = '';
+      if (!st.parentName) st.parentName = 'Parent';
+    });
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+  }
+
+  function esc(str) {
+    return String(str ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+  }
+
+  function getFeeStatus(s) {
+    if (s.paidFee >= s.totalFee && s.totalFee > 0) return 'Paid';
+    if (s.paidFee > 0 && s.paidFee < s.totalFee) return 'Partial';
+    return 'Pending';
+  }
+
+  function getCurrentMonthKey() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  }
+
+  function getCurrentMonthLabel() {
+    return new Date().toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+  }
+
+  function formatPhoneDisplay(s) {
+    if (!s.parentPhone) return 'No mobile added';
+    return `${s.countryCode \vert{}\vert{} '+91'}${s.parentPhone}`;
+  }
+
+  function formatWaDigits(s) {
+    const cc = String(s.countryCode || '+91').replace(/\D/g, '');
+    const num = String(s.parentPhone || '').replace(/\D/g, '');
+    return cc + num;
+  }
+
+  function buildReminderMessage(s) {
+    const due = Math.max(0, Number(s.totalFee) - Number(s.paidFee));
+    const tpl = db.settings.reminderTemplate || DEFAULT_TEMPLATE;
+    return tpl
+      .replace(/\{parentName\}/g, s.parentName || 'Parent')
+      .replace(/\{centerName\}/g, db.settings.centerName || 'Tuition Center')
+      .replace(/\{studentName\}/g, s.name)
+      .replace(/\{studentClass\}/g, s.studentClass)
+      .replace(/\{month\}/g, getCurrentMonthLabel())
+      .replace(/\{dueAmount\}/g, due.toLocaleString('en-IN'))
+      .replace(/\{paidAmount\}/g, Number(s.paidFee).toLocaleString('en-IN'))
+      .replace(/\{totalFee\}/g, Number(s.totalFee).toLocaleString('en-IN'));
+  }
+
+  function getAllClasses() {
+    const set = new Set(['Class 8', 'Class 9', 'Class 10', 'Class 11', 'Class 12']);
+    db.students.forEach(s => s.studentClass && set.add(s.studentClass));
+    db.syllabus.forEach(s => s.studentClass && set.add(s.studentClass));
+    db.schedules.forEach(s => s.studentClass && set.add(s.studentClass));
+    return Array.from(set);
+  }
+
+  // AUTH — Firebase Email/Password. The old hard-coded admin/admin PIN is no longer used.
+  document.getElementById('login-center-name').textContent = db.settings.centerName || 'TuitionPro';
+  document.getElementById('login-form').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const email = document.getElementById('login-user').value.trim();
+    const password = document.getElementById('login-pass').value;
+    const submitButton = this.querySelector('button[type="submit"]');
+    submitButton.disabled = true;
+    submitButton.textContent = 'Connecting securely…';
+    try {
+      const credential = await tuitionAuth.signInWithEmailAndPassword(email, password);
+      signedInUid = credential.user.uid;
+      await loadCloudDB(signedInUid);
+      cloudReady = true;
+      document.getElementById('login-center-name').textContent = db.settings.centerName || 'TuitionPro';
+      unlockApp();
+      showToast('✅ Signed in. Cloud sync is active.');
+    } catch (err) {
+      console.error('Firebase sign-in/load error:', err);
+      const messages = {
+        'auth/invalid-credential': 'Invalid email or password.',
+        'auth/user-not-found': 'No admin account found. Create the user in Firebase Authentication first.',
+        'auth/wrong-password': 'Incorrect password.',
+        'auth/invalid-email': 'Please enter a valid email address.',
+        'auth/network-request-failed': 'Network error. Check your internet connection.'
+      };
+      showToast('❌ ' + (messages[err.code] || err.message || 'Sign-in failed. Check Firebase setup and Firestore rules.'));
+      if (signedInUid) { try { await tuitionAuth.signOut(); } catch (_) {} }
+      signedInUid = null;
+      cloudReady = false;
+    } finally {
+      submitButton.disabled = false;
+      submitButton.textContent = '🔐 Unlock Admin Portal';
+    }
+  });
+
+  function unlockApp() {
+    document.getElementById('login-screen').classList.add('hidden');
+    document.getElementById('main-app').classList.remove('hidden');
+    document.getElementById('header-center-name').textContent = db.settings.centerName || 'TuitionPro';
+    checkFirstDayOfMonthAutoTrigger();
+    renderAll();
+  }
+
+  async function logoutAdmin() {
+    cloudReady = false;
+    signedInUid = null;
+    try { await tuitionAuth.signOut(); } catch (e) { console.warn(e); }
+    document.getElementById('main-app').classList.add('hidden');
+    document.getElementById('login-screen').classList.remove('hidden');
+    document.getElementById('login-pass').value = '';
+  }
+
+  // 1ST OF THE MONTH AUTOMATIC CHECK
+  function checkFirstDayOfMonthAutoTrigger() {
+    const today = new Date();
+    const isFirstDay = today.getDate() === 1;
+    const monthKey = getCurrentMonthKey();
+    const dueStudents = db.students.filter(s => (s.totalFee - s.paidFee) > 0);
+
+    if (isFirstDay && db.settings.lastFirstDayRunMonth !== monthKey && dueStudents.length > 0) {
+      triggerFirstOfMonthRoutine(false);
+    }
+  }
+
+  function triggerFirstOfMonthRoutine(isSimulated) {
+    const monthKey = getCurrentMonthKey();
+    const monthLabel = getCurrentMonthLabel();
+    const dueStudents = db.students.filter(s => (s.totalFee - s.paidFee) > 0);
+    const totalDue = dueStudents.reduce((acc, s) => acc + (s.totalFee - s.paidFee), 0);
+
+    if (!isSimulated) {
+      db.settings.lastFirstDayRunMonth = monthKey;
+      saveDB();
+    }
+
+    if (db.settings.autoWebhookUrl && dueStudents.length > 0) {
+      dueStudents.forEach(s => {
+        fetch(db.settings.autoWebhookUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            to: formatWaDigits(s),
+            parentName: s.parentName,
+            studentName: s.name,
+            dueAmount: s.totalFee - s.paidFee,
+            message: buildReminderMessage(s)
+          })
+        }).catch(() => {});
+      });
+    }
+
+    openModal(`
+      <div class="modal-head">
+        <h3>${isSimulated ? '🧪 Simulated: 1st of Month Alert' : '📅 1st of Month Fee Alert!'}</h3>
+        <button class="close-x" onclick="closeModal()">✕</button>
+      </div>
+      <div class="first-day-banner">
+        <strong style="color:#92400e; font-size:14px;">${monthLabel} — Pending Fee Summary</strong>
+        <p style="font-size:12px; color:#78350f; margin-top:4px;">
+          <b>${dueStudents.length} student(s)</b> have a combined remaining/pending balance of <b>₹${totalDue.toLocaleString('en-IN')}</b>.
+        </p>
+      </div>
+      <div style="max-height:220px; overflow-y:auto; margin-bottom:12px;">
+        ${dueStudents.length ? dueStudents.map(s => `
+          <div class="kv" style="border-bottom:1px solid var(--border); padding:7px 0;">
+            <div>
+              <div style="font-weight:700; font-size:13px;">${esc(s.name)} (${esc(s.studentClass)})</div>
+              <div style="font-size:11px; color:var(--muted);">Parent: ${esc(s.parentName)} • ${esc(formatPhoneDisplay(s))}</div>
+            </div>
+            <span style="color:var(--danger); font-weight:800;">₹${(s.totalFee - s.paidFee).toLocaleString('en-IN')}</span>
+          </div>
+        `).join('') : '<p style="font-size:13px; color:var(--success); font-weight:700;">🎉 All students have ₹0 pending dues!</p>'}
+      </div>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <button class="btn btn-whatsapp btn-block" onclick="closeModal(); switchTab('reminders');">
+          📲 Open Reminder Queue &amp; Send to Parents
+        </button>
+        <button class="btn btn-outline btn-block" onclick="startNewMonthCarryForward()">
+          🔄 Start ${monthLabel} Billing (Carry Forward Dues)
+        </button>
+      </div>
+    `);
+    renderAll();
+  }
+
+  function startNewMonthCarryForward() {
+    db.students.forEach(s => {
+      const prevRemaining = Math.max(0, Number(s.totalFee) - Number(s.paidFee));
+      const baseFee = s.monthlyFee || s.totalFee;
+      s.monthlyFee = baseFee;
+      s.totalFee = baseFee + prevRemaining;
+      s.paidFee = 0;
+      s.lastReminderMonth = "";
+    });
+    saveDB();
+    closeModal();
+    renderAll();
+    showToast('✅ New month started! Previous pending dues carried forward.');
+  }
+
+  // NAVIGATION
+  function switchTab(tab) {
+    currentTab = tab;
+    ['dashboard', 'students', 'reminders', 'syllabus', 'more'].forEach(t => {
+      document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+      document.getElementById('nav-' + t).classList.toggle('active', t === tab);
+    });
+    const titles = {
+      dashboard: 'Admin Dashboard',
+      students: 'Students & Fee Ledger',
+      reminders: '1st-of-Month Parent Alerts',
+      syllabus: 'Syllabus % Tracker',
+      more: 'Materials, Schedule & Updates'
+    };
+    document.getElementById('header-subtitle').textContent = titles[tab];
+    renderAll();
+  }
+
+  function setMoreSubtab(sub) {
+    currentMoreSubtab = sub;
+    ['materials', 'schedule', 'updates'].forEach(s => {
+      document.getElementById('more-' + s).classList.toggle('hidden', s !== sub);
+      document.getElementById('subtab-btn-' + s).classList.toggle('active', s === sub);
+    });
+    renderMore();
+  }
+
+  function renderAll() {
+    updateDueBadge();
+    renderDashboard();
+    renderStudents();
+    renderReminders();
+    renderSyllabus();
+    renderMore();
+  }
+
+  function updateDueBadge() {
+    const dueCount = db.students.filter(s => (s.totalFee - s.paidFee) > 0).length;
+    const badge = document.getElementById('nav-due-badge');
+    if (dueCount > 0) {
+      badge.textContent = dueCount;
+      badge.classList.remove('hidden');
+    } else {
+      badge.classList.add('hidden');
+    }
+  }
+
+  // DASHBOARD RENDER
+  function renderDashboard() {
+    const totalStu = db.students.length;
+    const classes = new Set(db.students.map(s => s.studentClass));
+    const totalFee = db.students.reduce((a, s) => a + Number(s.totalFee || 0), 0);
+    const collected = db.students.reduce((a, s) => a + Number(s.paidFee || 0), 0);
+    const pending = Math.max(0, totalFee - collected);
+    const pendingStuCount = db.students.filter(s => (s.totalFee - s.paidFee) > 0).length;
+    const feePct = totalFee ? Math.round((collected / totalFee) * 100) : 0;
+
+    const totalSyl = db.syllabus.length;
+    const doneSyl = db.syllabus.filter(x => x.status === 'Completed').length;
+    const sylPct = totalSyl ? Math.round((doneSyl / totalSyl) * 100) : 0;
+
+    const alertSlot = document.getElementById('dashboard-first-day-alert');
+    const isFirst = new Date().getDate() === 1;
+    if (pendingStuCount > 0) {
+      alertSlot.innerHTML = `
+        <div class="first-day-banner" style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+          <div>
+            <strong style="font-size:13px; color:#92400e;">
+              ${isFirst ? '🔔 Today is the 1st of the Month!' : '📲 Monthly Parent Fee Reminders'}
+            </strong>
+            <div style="font-size:12px; color:#78350f;">
+              <b>${pendingStuCount} parents</b> have ₹${pending.toLocaleString('en-IN')} remaining dues.
+            </div>
+          </div>
+          <button class="btn btn-whatsapp btn-sm" onclick="switchTab('reminders')">Send Now</button>
+        </div>
+      `;
+    } else {
+      alertSlot.innerHTML = '';
+    }
+
+    document.getElementById('stat-students').textContent = totalStu;
+    document.getElementById('stat-classes-count').textContent = `Across ${classes.size} classes`; document.getElementById('stat-collected').textContent = `₹${collected.toLocaleString('en-IN')}`;
+    document.getElementById('stat-collection-rate').textContent = `${feePct}\% of ₹${totalFee.toLocaleString('en-IN')}`;
+    document.getElementById('stat-pending').textContent = `₹${pending.toLocaleString('en-IN')}`; document.getElementById('stat-pending-students').textContent = `${pendingStuCount} students due → Remind`;
+    document.getElementById('stat-syllabus-pct').textContent = `${sylPct}%`;
+    document.getElementById('stat-syllabus-count').textContent = `${doneSyl}/${totalSyl} topics done`;
+
+    document.getElementById('dash-syl-badge').textContent = `${sylPct}\%`; document.getElementById('dash-syl-bar').style.width = `${sylPct}%`;
+
+    const byClass = {};
+    db.syllabus.forEach(item => {
+      if (!byClass[item.studentClass]) byClass[item.studentClass] = { total: 0, done: 0 };
+      byClass[item.studentClass].total++;
+      if (item.status === 'Completed') byClass[item.studentClass].done++;
+    });
+
+    const classProgressEl = document.getElementById('dash-class-progress');
+    classProgressEl.innerHTML = Object.keys(byClass).map(cls => {
+      const pct = Math.round((byClass[cls].done / byClass[cls].total) * 100);
+      return `
+        <div style="margin-top:8px;">
+          <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:700;">
+            <span>${esc(cls)}</span>
+            <span style="color:var(--muted);">${byClass[cls].done}/${byClass[cls].total} (${pct}%)</span>
+          </div>
+          <div class="progress-wrap" style="height:6px; margin:4px 0;">
+            <div class="progress-fill green" style="width:${pct}%"></div>
+          </div>
+        </div>
+      `;
+    }).join('') || '<p style="font-size:12px; color:var(--muted);">No syllabus added yet.</p>';
+
+    const updEl = document.getElementById('dash-updates-list');
+    updEl.innerHTML = db.updates.slice(0, 2).map(u => `
+      <div class="card" style="padding:12px;">
+        <div class="item-top">
+          <div class="item-title" style="font-size:14px;">${esc(u.title)}</div>
+          <span class="badge ${u.priority === 'Urgent' ? 'badge-pending' : 'badge-info'}">${esc(u.priority)}</span>
+        </div>
+        <div class="item-
